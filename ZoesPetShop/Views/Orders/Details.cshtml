@@ -1,0 +1,135 @@
+﻿@using ZoesPetShop.Models
+@model Order
+
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    string badgeClass = Model.Status switch
+    {
+        OrderStatus.Paid => "bg-success",
+        OrderStatus.Shipped => "bg-primary",
+        OrderStatus.Delivered => "bg-success",
+        OrderStatus.Unpaid => "bg-warning text-dark",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    bool canRetryPayment = Model.Status == OrderStatus.New || Model.Status == OrderStatus.Unpaid;
+    bool canCancel = Model.Status == OrderStatus.New
+        || Model.Status == OrderStatus.Unpaid
+        || Model.Status == OrderStatus.Paid;
+}
+
+<div class="container py-4" style="max-width: 850px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to My Orders
+        </a>
+
+        <span class="badge @badgeClass fs-6">@Model.Status</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <h3 class="mb-0">Order @Model.OrderNumber</h3>
+                <small class="text-muted">
+                    Placed on @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                </small>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded h-100">
+                        <div class="fw-semibold mb-1">Shipping Address</div>
+                        <div>@Model.ShippingFullName</div>
+                        <div>@Model.ShippingStreet</div>
+                        <div>@Model.ShippingCity, @Model.ShippingPostalCode</div>
+                        <small class="text-muted">Phone: @Model.ShippingPhone</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded h-100">
+                        <div class="fw-semibold mb-1">Delivery &amp; Payment</div>
+                        <div>Method: @Model.DeliveryMethod</div>
+                        <div>Delivery Cost: @Model.DeliveryCost.ToString("0.00") RON</div>
+                        <div>Status: <strong>@Model.Status</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end text-nowrap">@item.UnitPrice.ToString("0.00") RON</td>
+                                <td class="text-end text-nowrap">@((item.UnitPrice * item.Quantity).ToString("0.00")) RON</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end">Subtotal</td>
+                            <td class="text-end text-nowrap">@Model.Subtotal.ToString("0.00") RON</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end">Delivery</td>
+                            <td class="text-end text-nowrap">@Model.DeliveryCost.ToString("0.00") RON</td>
+                        </tr>
+                        <tr class="fw-bold fs-5">
+                            <td colspan="3" class="text-end">Total</td>
+                            <td class="text-end text-nowrap">@Model.Total.ToString("0.00") RON</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (canRetryPayment)
+        {
+            <form asp-controller="Checkout" asp-action="RetryPayment" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                <button type="submit" class="btn btn-dark">
+                    Pay / Retry Payment with Stripe
+                </button>
+            </form>
+        }
+
+        @if (canCancel)
+        {
+            <form asp-action="Cancel"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    Cancel Order
+                </button>
+            </form>
+        }
+    </div>
+</div>
