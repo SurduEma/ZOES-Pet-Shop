@@ -1,0 +1,45 @@
+﻿@model ZoesPetShop.Models.Order
+
+@{
+    ViewData["Title"] = "Payment Cancelled";
+}
+
+<div class="container py-4" style="max-width: 700px;">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="alert alert-warning">
+        <h4 class="alert-heading mb-1">Payment was cancelled</h4>
+        <p class="mb-0">
+            Your order <strong>@Model.OrderNumber</strong> has not been paid yet (Status: <strong>@Model.Status</strong>).
+            No stock was deducted.
+        </p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Order Number</span>
+                <strong>@Model.OrderNumber</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span>Total to Pay</span>
+                <strong>@Model.Total.ToString("0.00") RON</strong>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <form asp-action="RetryPayment" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-dark">Retry Payment with Stripe</button>
+                </form>
+
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                    Back to Cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

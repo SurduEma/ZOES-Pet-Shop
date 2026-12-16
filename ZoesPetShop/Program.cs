@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Stripe;
 using ZoesPetShop.Data;
 using ZoesPetShop.Services;
+
+// Incarca variabilele din .env (daca exista local)
+EnvLoader.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +28,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 // Parole hash-uite cu BCrypt (cerinta A4)
 builder.Services.AddScoped<IPasswordHasher<IdentityUser>, BCryptPasswordHasher<IdentityUser>>();
 
-// Sesiune (pentru cos vizitatori) + CartService (cerinta A3)
+// Sesiune (pentru cos vizitatori) + Servicii (A3, A5, A6, A7)
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -33,6 +37,14 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 builder.Services.AddScoped<CartService>();
+builder.Services.AddScoped<OrderService>();
+
+// Cheia secreta Stripe in mod test (citita din .env sau User Secrets)
+var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
+if (!string.IsNullOrWhiteSpace(stripeSecretKey))
+{
+    StripeConfiguration.ApiKey = stripeSecretKey;
+}
 
 builder.Services.AddControllersWithViews();
 

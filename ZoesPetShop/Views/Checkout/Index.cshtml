@@ -1,0 +1,266 @@
+﻿@model ZoesPetShop.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">Checkout</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Progress Steps -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="badge rounded-pill px-3 py-2 @(Model.Step == 1 ? "bg-dark" : "bg-secondary")">
+            1. Delivery Address
+        </span>
+        <span class="badge rounded-pill px-3 py-2 @(Model.Step == 2 ? "bg-dark" : "bg-secondary")">
+            2. Delivery Method
+        </span>
+        <span class="badge rounded-pill px-3 py-2 @(Model.Step == 3 ? "bg-dark" : "bg-secondary")">
+            3. Review &amp; Pay
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @if (Model.Step == 1)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0">Step 1: Select Delivery Address</h4>
+                            <a asp-controller="Addresses"
+                               asp-action="Create"
+                               asp-route-returnUrl="@Url.Action("Index", "Checkout")"
+                               class="btn btn-outline-dark btn-sm">
+                                + Add New Address
+                            </a>
+                        </div>
+
+                        @if (Model.Addresses.Count == 0)
+                        {
+                            <div class="alert alert-warning">
+                                You don't have any saved delivery addresses yet. Add one to continue.
+                            </div>
+                            <a asp-controller="Addresses"
+                               asp-action="Create"
+                               asp-route-returnUrl="@Url.Action("Index", "Checkout")"
+                               class="btn btn-dark">
+                                Add Delivery Address
+                            </a>
+                        }
+                        else
+                        {
+                            <form asp-action="SelectAddress" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <div class="list-group mb-4">
+                                    @foreach (var addr in Model.Addresses)
+                                    {
+                                        bool isSelected = Model.SelectedAddressId == addr.Id;
+                                        <label class="list-group-item d-flex align-items-start gap-3" style="cursor: pointer;">
+                                            <input type="radio"
+                                                   name="addressId"
+                                                   value="@addr.Id"
+                                                   class="form-check-input mt-1"
+                                                   checked="@isSelected"
+                                                   required />
+                                            <div>
+                                                <div class="fw-semibold">
+                                                    @addr.FullName
+                                                    @if (addr.IsDefault)
+                                                    {
+                                                        <span class="badge bg-dark ms-1">Default</span>
+                                                    }
+                                                </div>
+                                                <div>@addr.Street</div>
+                                                <div>@addr.City, @addr.PostalCode</div>
+                                                <small class="text-muted">Phone: @addr.Phone</small>
+                                            </div>
+                                        </label>
+                                    }
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                                        Back to Cart
+                                    </a>
+                                    <button type="submit" class="btn btn-dark">
+                                        Continue to Delivery Method
+                                    </button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+            else if (Model.Step == 2)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h4 class="mb-3">Step 2: Choose Delivery Method</h4>
+
+                        <form asp-action="SelectDelivery" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="addressId" value="@Model.SelectedAddressId" />
+
+                            <div class="list-group mb-4">
+                                @foreach (var option in Model.DeliveryMethods)
+                                {
+                                    bool isSelected = Model.SelectedDeliveryCode == option.Code;
+                                    <label class="list-group-item d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <input type="radio"
+                                                   name="deliveryCode"
+                                                   value="@option.Code"
+                                                   class="form-check-input mt-1"
+                                                   checked="@isSelected"
+                                                   required />
+                                            <div>
+                                                <div class="fw-semibold">@option.Name</div>
+                                                <small class="text-muted">@option.Description</small>
+                                            </div>
+                                        </div>
+                                        <span class="fw-semibold text-nowrap">@option.Cost.ToString("0.00") RON</span>
+                                    </label>
+                                }
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Index"
+                                   asp-route-step="1"
+                                   asp-route-addressId="@Model.SelectedAddressId"
+                                   class="btn btn-outline-secondary">
+                                    Back to Address
+                                </a>
+                                <button type="submit" class="btn btn-dark">
+                                    Continue to Review &amp; Pay
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h4 class="mb-3">Step 3: Review Your Order</h4>
+
+                        @if (Model.SelectedAddress != null)
+                        {
+                            <div class="mb-3 p-3 bg-light rounded">
+                                <div class="fw-semibold mb-1">Delivery Address</div>
+                                <div>@Model.SelectedAddress.FullName (@Model.SelectedAddress.Phone)</div>
+                                <div>@Model.SelectedAddress.Street, @Model.SelectedAddress.City, @Model.SelectedAddress.PostalCode</div>
+                            </div>
+                        }
+
+                        @if (Model.SelectedDelivery != null)
+                        {
+                            <div class="mb-3 p-3 bg-light rounded">
+                                <div class="fw-semibold mb-1">Delivery Method</div>
+                                <div>
+                                    @Model.SelectedDelivery.Name — @Model.SelectedDelivery.Cost.ToString("0.00") RON
+                                </div>
+                                <small class="text-muted">@Model.SelectedDelivery.Description</small>
+                            </div>
+                        }
+
+                        <div class="table-responsive mb-4">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Price</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Cart.Items)
+                                    {
+                                        <tr>
+                                            <td>@item.ProductName</td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end text-nowrap">@item.UnitPrice.ToString("0.00") RON</td>
+                                            <td class="text-end fw-semibold text-nowrap">@item.LineTotal.ToString("0.00") RON</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <form asp-action="PlaceOrder" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="addressId" value="@Model.SelectedAddressId" />
+                            <input type="hidden" name="deliveryCode" value="@Model.SelectedDeliveryCode" />
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <a asp-action="Index"
+                                   asp-route-step="2"
+                                   asp-route-addressId="@Model.SelectedAddressId"
+                                   asp-route-deliveryCode="@Model.SelectedDeliveryCode"
+                                   class="btn btn-outline-secondary">
+                                    Back to Delivery Method
+                                </a>
+                                <button type="submit" class="btn btn-dark btn-lg">
+                                    Pay @Model.Total.ToString("0.00") RON with Stripe
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Order Summary</h5>
+
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>@item.ProductName × @item.Quantity</span>
+                            <span class="text-nowrap">@item.LineTotal.ToString("0.00") RON</span>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>@Model.Subtotal.ToString("0.00") RON</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery</span>
+                        <span>
+                            @(Model.Step >= 2 ? $"{Model.DeliveryCost:0.00} RON" : "Calculated at step 2")
+                        </span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                        <span>Total</span>
+                        <span>
+                            @((Model.Step >= 2 ? Model.Total : Model.Subtotal).ToString("0.00")) RON
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
