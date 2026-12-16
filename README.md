@@ -6,7 +6,7 @@ ZOE'S Pet Shop is an online store focused on premium pet products, specialized n
 
 Our goal is to make high-quality products more accessible to pet owners, especially those looking for alternatives to regular commercial pet food.
 
-The store will offer hypoallergenic food, specialized diets, nutritional supplements, dermatological care products and premium accessories. Some of these products are harder to find in regular pet shops and are often available in veterinary pharmacies.
+The store offers hypoallergenic food, specialized diets, nutritional supplements, dermatological care products and premium accessories. Some of these products are harder to find in regular pet shops and are often available in veterinary pharmacies.
 
 The project is developed for the E-Commerce course, academic year 2026-2027.
 
@@ -36,13 +36,14 @@ The project is developed for the E-Commerce course, academic year 2026-2027.
 - **Frontend:** HTML, CSS, Bootstrap 5
 - **Backend:** C#, ASP.NET Core MVC
 - **Database:** SQLite, Entity Framework Core
-- **Payments:** Stripe (Test Mode)
-- **Testing:** MSTest (.NET)
+- **Authentication & Security:** ASP.NET Core Identity with BCrypt password hashing, role-based access (`Admin`, `Customer`), CSRF protection
+- **Payments:** Stripe Checkout & signed Webhooks (Test Mode / Sandbox)
+- **Testing:** xUnit (.NET) with SQLite in-memory
 - **Version Control:** Git and GitHub
 
 ## Product Categories
 
-The store will include at least 30 products divided into 4 main categories.
+The store includes 30+ products divided into 4 main categories.
 
 ### 1. Premium and Hypoallergenic Food
 - Grain-free and limited-ingredient food
@@ -76,45 +77,90 @@ We especially focus on people who have pets with food sensitivities, allergies o
 
 ## Main Features
 
-The website will allow customers to:
+Customers can:
 
 - Browse products organized by category
 - Search for products by name
 - View detailed product information
 - Check prices and stock availability
-- Create an account and log in
-- Add, update and remove products from the cart
-- Complete the checkout process
-- Make simulated payments using Stripe
-- View their order history
+- Create an account, log in, and manage saved shipping addresses
+- Add, update and remove products from the cart (guest session cart merges automatically on login)
+- Complete the 3-step checkout process (shipping address, delivery method, order review)
+- Make simulated payments using Stripe Checkout (Sandbox)
+- View their order history (`My Orders`), filter by status, retry unpaid orders, or cancel orders
 
-Administrators will be able to manage products, categories, stock and customer orders.
+Administrators can manage products (including image uploads), categories, stock levels, and all customer orders (`New`, `Paid`, `Unpaid`, `Shipped`, `Delivered`, `Cancelled`).
 
 ## Project Requirements
 
-The project will cover the following mandatory requirements:
+All mandatory requirements have been implemented:
 
-- **A1:** Product catalog and product pages
-- **A2:** Basic product search
-- **A3:** Shopping cart
-- **A4:** User accounts
-- **A5:** Checkout process
-- **A6:** Sandbox payment
-- **A7:** Stock management
-- **A8:** Order history
-- **A9:** Administration panel
-- **A10:** Basic security
-- **A11:** Responsive design
-- **A12:** Automated tests
+- [x] **A1:** Product catalog and product pages
+- [x] **A2:** Basic product search
+- [x] **A3:** Shopping cart (guest + persistent user cart with merge on login)
+- [x] **A4:** User accounts (BCrypt password hashing, `Admin` & `Customer` roles)
+- [x] **A5:** Checkout process (3-step flow with server-side totals)
+- [x] **A6:** Sandbox payment (Stripe Checkout + verified `/webhooks/stripe` handler)
+- [x] **A7:** Stock management (atomic stock deduction, overselling prevention, stock restoration on cancellation)
+- [x] **A8:** Order history (`My Orders` and order details)
+- [x] **A9:** Administration panel (dashboard, product & category CRUD, image upload, order management)
+- [x] **A10:** Basic security (BCrypt, role authorization, CSRF tokens, environment-based secrets)
+- [x] **A11:** Responsive design (Bootstrap 5)
+- [x] **A12:** Automated tests (14 xUnit tests)
 
-### Optional Features
-
-If time allows, we would also like to implement:
+### Future / Optional Enhancements
 
 - **B1:** Advanced product filtering and sorting
 - **B7:** Wishlist for registered users
 
-Advanced filters could help customers find products based on categories, price, availability and specific dietary needs.
+## Setup & Run
+
+### 1. Prerequisites
+- [.NET SDK](https://dotnet.microsoft.com/) (matching the project target framework)
+- [Stripe CLI](https://docs.stripe.com/stripe-cli) (for forwarding local webhooks)
+
+### 2. Environment Variables
+Create a `.env` file inside `ZoesPetShop/` based on `ZoesPetShop/.env.example`:
+
+```env
+Stripe__SecretKey=sk_test_YOUR_STRIPE_SECRET_KEY
+Stripe__WebhookSecret=whsec_YOUR_STRIPE_WEBHOOK_SECRET
+```
+
+### 3. Run the Application
+Database migrations and seed data run automatically on startup.
+
+From Visual Studio press **F5**, or via CLI:
+
+```powershell
+cd ZoesPetShop
+dotnet run
+```
+
+### 4. Forward Stripe Webhooks Locally
+In a separate terminal (replace `59475` with your local HTTPS port):
+
+```powershell
+stripe login
+stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,payment_intent.payment_failed --forward-to https://localhost:59475/webhooks/stripe --skip-verify
+```
+
+Copy the generated `whsec_...` signing secret into `ZoesPetShop/.env` and restart the application.
+
+## Seeded Test Accounts
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@zoespetshop.ro` | `Admin123!` |
+| **Customer** | `client@zoespetshop.ro` | `Client123!` |
+
+Stripe test card for successful payments: `4242 4242 4242 4242` (any future expiry date and 3-digit CVC).
+
+## Running Automated Tests
+
+```powershell
+dotnet test
+```
 
 ## Market Research
 
@@ -143,7 +189,7 @@ Website: https://maxi-pet.ro
 
 ### What Makes Our Store Different
 
-While these stores offer a wide range of standard pet products, ZOE'S Pet Shop will focus more on premium and specialized products.
+While these stores offer a wide range of standard pet products, ZOE'S Pet Shop focuses more on premium and specialized products.
 
 We want customers to find hypoallergenic food, specialized nutrition and care products in one place, without having to search multiple pet stores or veterinary pharmacies.
 
@@ -163,16 +209,16 @@ We want customers to find hypoallergenic food, specialized nutrition and care pr
 
 ## Project Status
 
-**Current stage: P1 - Team Setup and Planning**
+**Current stage: P3 - Final Release**
 
-The project is currently in the planning phase. The main features will be developed and tested during the following weeks.
+All mandatory requirements (`A1–A12`) have been implemented, verified end-to-end with Stripe Sandbox webhooks, and covered by automated xUnit tests.
 
 ## Development Notes
 
-The application will be developed using Visual Studio and ASP.NET Core MVC.
+The application was developed using Visual Studio and ASP.NET Core MVC.
 
-AI tools may be used for assistance with planning, documentation and troubleshooting. Any actual use will be documented as required by the course. The team is responsible for the implementation and testing.
+AI tools were used for assistance with planning, documentation, implementation guidance, and troubleshooting. The team reviewed, integrated, and tested all functionality.
 
 ## Project Goal
 
-Our goal is to build a functional online pet shop that offers a convenient shopping experience, with a focus on premium nutrition and specialized pet care products that are not always easy to find in traditional pet stores.
+Our goal is to provide a functional online pet shop that offers a convenient shopping experience, with a focus on premium nutrition and specialized pet care products that are not always easy to find in traditional pet stores.
