@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ZoesPetShop.Models;
 
@@ -6,10 +6,15 @@ namespace ZoesPetShop.Data
 {
     public static class SeedData
     {
-        public static async Task InitializeAsync(
-            ApplicationDbContext db)
+        public static async Task InitializeAsync(IServiceProvider services)
         {
-            // Do not add duplicate products
+            var db = services.GetRequiredService<ApplicationDbContext>();
+            await SeedProductsAsync(db);
+            await SeedRolesAndUsersAsync(services);
+        }
+
+        private static async Task SeedProductsAsync(ApplicationDbContext db)
+        {
             if (await db.Products.AnyAsync())
             {
                 Console.WriteLine("Products already exist.");
@@ -37,7 +42,6 @@ namespace ZoesPetShop.Data
                     "Premium Duck Wet Food",
                     "Hypoallergenic Fish Cat Food"
                 },
-
                 new[]
                 {
                     "Digestive Support Supplement",
@@ -49,7 +53,6 @@ namespace ZoesPetShop.Data
                     "Mobility Support Supplement",
                     "Premium Nutritional Paste"
                 },
-
                 new[]
                 {
                     "Hypoallergenic Pet Shampoo",
@@ -61,7 +64,6 @@ namespace ZoesPetShop.Data
                     "Sensitive Skin Grooming Spray",
                     "Premium Grooming Brush"
                 },
-
                 new[]
                 {
                     "Orthopedic Pet Bed",
@@ -92,18 +94,14 @@ namespace ZoesPetShop.Data
 
                 if (category == null)
                 {
-                    category = new Category
-                    {
-                        Name = categoryName
-                    };
-
+                    category = new Category { Name = categoryName };
                     db.Categories.Add(category);
                     await db.SaveChangesAsync();
                 }
 
                 for (int j = 0; j < productNames[i].Length; j++)
                 {
-                    var product = new Product
+                    db.Products.Add(new Product
                     {
                         Name = productNames[i][j],
                         Description = descriptions[i],
@@ -111,16 +109,61 @@ namespace ZoesPetShop.Data
                         Stock = 10 + j,
                         ImageUrl = "/images/product.svg",
                         CategoryId = category.Id
-                    };
-
-                    db.Products.Add(product);
+                    });
                 }
             }
 
             await db.SaveChangesAsync();
+            Console.WriteLine($"Seed completed: {await db.Products.CountAsync()} products.");
+        }
 
-            Console.WriteLine(
-                $"Seed completed: {await db.Products.CountAsync()} products.");
+        private static async Task SeedRolesAndUsersAsync(IServiceProvider services)
+        {
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+
+            string[] roles = { "Admin", "Customer" };
+            foreach (var role in roles)
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(role));
+                }
+            }
+
+            const string adminEmail = "admin@zoespetshop.ro";
+            if (await userManager.FindByEmailAsync(adminEmail) == null)
+            {
+                var admin = new IdentityUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(admin, "Admin123!");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(admin, "Admin");
+                }
+            }
+
+            const string clientEmail = "client@zoespetshop.ro";
+            if (await userManager.FindByEmailAsync(clientEmail) == null)
+            {
+                var client = new IdentityUser
+                {
+                    UserName = clientEmail,
+                    Email = clientEmail,
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(client, "Client123!");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(client, "Customer");
+                }
+            }
         }
     }
 }

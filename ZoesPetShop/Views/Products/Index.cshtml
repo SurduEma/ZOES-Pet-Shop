@@ -1,5 +1,4 @@
-﻿
-@using ZoesPetShop.Models
+﻿@using ZoesPetShop.Models
 @model List<Product>
 
 @{
@@ -22,7 +21,7 @@
         </h1>
 
         <p class="lead">
-            Premium Nutrition & Specialized Pet Care
+            Premium Nutrition &amp; Specialized Pet Care
         </p>
 
         <p>
@@ -33,6 +32,16 @@
     </div>
 
     <h2 class="mb-3">Our Products</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
 
     <!-- Search -->
     <form asp-controller="Products"
@@ -80,9 +89,7 @@
                asp-route-categoryId="@category.Id"
                asp-route-search="@search"
                class="btn btn-outline-secondary btn-sm mb-2">
-
                 @category.Name
-
             </a>
         }
 
@@ -98,8 +105,7 @@
     }
     else
     {
-        <div class="row row-cols-1 row-cols-sm-2
-                    row-cols-lg-3 g-4">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
 
             @foreach (var product in Model)
             {
@@ -110,9 +116,7 @@
                         <img src="@product.ImageUrl"
                              alt="@product.Name"
                              class="card-img-top"
-                             style="height:200px;
-                                    object-fit:contain;
-                                    background:#f7f3ed;" />
+                             style="height:200px; object-fit:contain; background:#f7f3ed;" />
 
                         <div class="card-body d-flex flex-column">
 
@@ -149,10 +153,24 @@
                                asp-action="Details"
                                asp-route-id="@product.Id"
                                class="btn btn-dark">
-
                                 View Details
-
                             </a>
+
+                            @if (product.Stock > 0)
+                            {
+                                <form asp-controller="Cart"
+                                      asp-action="Add"
+                                      method="post"
+                                      class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                                    <button type="submit" class="btn btn-outline-dark w-100">
+                                        Add to Cart
+                                    </button>
+                                </form>
+                            }
 
                         </div>
                     </div>
@@ -162,8 +180,7 @@
         </div>
 
         <!-- Pagination -->
-        <div class="d-flex justify-content-center
-                    align-items-center gap-3 mt-5">
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-5">
 
             @if (page > 1)
             {
@@ -176,9 +193,7 @@
                 </a>
             }
 
-            
-                <span>Page @(page) of @totalPages</span>
-
+            <span>Page @(page) of @totalPages</span>
 
             @if (page < totalPages)
             {

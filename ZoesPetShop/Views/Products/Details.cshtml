@@ -9,27 +9,31 @@
     <a asp-controller="Products"
        asp-action="Index"
        class="btn btn-outline-secondary mb-4">
-
         Back to Products
-
     </a>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
 
     <div class="row g-5">
 
         <!-- Product Image -->
         <div class="col-md-5">
-
             <img src="@Model.ImageUrl"
                  alt="@Model.Name"
                  class="img-fluid rounded"
-                 style="background:#f7efe3;
-            width:100%;" />
-
+                 style="background:#f7efe3; width:100%;" />
         </div>
 
         <!-- Product Information -->
         <div class="col-md-7">
-
             <p class="text-muted">
                 @Model.Category?.Name
             </p>
@@ -43,7 +47,6 @@
             </h3>
 
             <h5>Description</h5>
-
             <p>@Model.Description</p>
 
             <h5>Availability</h5>
@@ -53,6 +56,26 @@
                 <p class="text-success">
                     In Stock: @Model.Stock units
                 </p>
+
+                <form asp-controller="Cart"
+                      asp-action="Add"
+                      method="post"
+                      class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+
+                    <input type="number"
+                           name="quantity"
+                           value="1"
+                           min="1"
+                           class="form-control"
+                           style="width: 90px;" />
+
+                    <button type="submit" class="btn btn-dark">
+                        Add to Cart
+                    </button>
+                </form>
             }
             else
             {
@@ -66,7 +89,6 @@
                 nutrition and specialized care
                 products for your pets.
             </div>
-
         </div>
     </div>
 </div>
