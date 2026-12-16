@@ -1,19 +1,36 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ZoesPetShop.Data;
 using ZoesPetShop.Models;
 
 namespace ZoesPetShop.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
         {
-            return View();
+            _context = context;
         }
 
-        public IActionResult Privacy()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var featuredProducts = await _context.Products
+                .Include(p => p.Category)
+                .Where(p => p.Stock > 0)
+                .OrderBy(p => p.Id)
+                .Take(4)
+                .AsNoTracking()
+                .ToListAsync();
+
+            ViewBag.Categories = await _context.Categories
+                .OrderBy(c => c.Name)
+                .AsNoTracking()
+                .ToListAsync();
+
+            return View(featuredProducts);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
