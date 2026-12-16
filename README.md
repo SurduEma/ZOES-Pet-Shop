@@ -43,7 +43,7 @@ The project is developed for the E-Commerce course, academic year 2026-2027.
 
 ## Product Categories
 
-The store includes 30+ products divided into 4 main categories.
+The store includes 32 seeded products divided into 4 main categories.
 
 ### 1. Premium and Hypoallergenic Food
 - Grain-free and limited-ingredient food
@@ -79,7 +79,7 @@ We especially focus on people who have pets with food sensitivities, allergies o
 
 Customers can:
 
-- Browse products organized by category
+- Browse paginated products (12 per page) organized by category
 - Search for products by name
 - View detailed product information
 - Check prices and stock availability
@@ -95,26 +95,26 @@ Administrators can manage products (including image uploads), categories, stock 
 
 All mandatory requirements have been implemented:
 
-- [x] **A1:** Product catalog and product pages
-- [x] **A2:** Basic product search
-- [x] **A3:** Shopping cart (guest + persistent user cart with merge on login)
-- [x] **A4:** User accounts (BCrypt password hashing, `Admin` & `Customer` roles)
-- [x] **A5:** Checkout process (3-step flow with server-side totals)
-- [x] **A6:** Sandbox payment (Stripe Checkout + verified `/webhooks/stripe` handler)
+- [x] **A1:** Product catalog and product pages (paginated at 12 products/page, category filtering, product details)
+- [x] **A2:** Basic product search (text search by name with empty-state message)
+- [x] **A3:** Shopping cart (guest + persistent user cart with merge on login, stock validation, server-side totals)
+- [x] **A4:** User accounts (BCrypt password hashing, `Admin` & `Customer` roles, saved delivery addresses)
+- [x] **A5:** Checkout process (3-step flow: address, delivery method, review + order confirmation number)
+- [x] **A6:** Sandbox payment (Stripe Checkout + verified `/webhooks/stripe` handler; declined payments remain `Unpaid`)
 - [x] **A7:** Stock management (atomic stock deduction, overselling prevention, stock restoration on cancellation)
 - [x] **A8:** Order history (`My Orders` and order details)
-- [x] **A9:** Administration panel (dashboard, product & category CRUD, image upload, order management)
-- [x] **A10:** Basic security (BCrypt, role authorization, CSRF tokens, environment-based secrets)
-- [x] **A11:** Responsive design (Bootstrap 5)
-- [x] **A12:** Automated tests (14 xUnit tests)
+- [x] **A9:** Administration panel (custom-built dashboard, product & category CRUD, image upload, order status management)
+- [x] **A10:** Basic security (BCrypt, server-side role authorization, CSRF tokens, EF Core parameterized queries, `.env` secrets)
+- [x] **A11:** Responsive design (Bootstrap 5, usable down to 360px viewport width)
+- [x] **A12:** Automated tests (19 xUnit tests covering cart, totals, orders, webhooks, stock, and BCrypt)
 
-### Future / Optional Enhancements
+### Implemented Bonus Features
 
-None
+None.
 
-### AI usage
+### AI Tools Used
 
-Gemini - used for guidance and coding
+- **Google Gemini:** Used for assistance with planning, documentation, implementation guidance, test scaffolding, and troubleshooting. All code was reviewed, integrated, and tested by the team.
 
 ## Setup & Run
 
@@ -157,7 +157,9 @@ Copy the generated `whsec_...` signing secret into `ZoesPetShop/.env` and restar
 | **Admin** | `admin@zoespetshop.ro` | `Admin123!` |
 | **Customer** | `client@zoespetshop.ro` | `Client123!` |
 
-Stripe test card for successful payments: `4242 4242 4242 4242` (any future expiry date and 3-digit CVC).
+Stripe test cards (any future expiry date and 3-digit CVC):
+- **Approved payment:** `4242 4242 4242 4242`
+- **Declined payment:** `4000 0000 0000 0002`
 
 ## Running Automated Tests
 
@@ -214,13 +216,7 @@ We want customers to find hypoallergenic food, specialized nutrition and care pr
 
 **Current stage: P3 - Final Release**
 
-All mandatory requirements (`A1–A12`) have been implemented, verified end-to-end with Stripe Sandbox webhooks, and covered by automated xUnit tests.
-
-## Development Notes
-
-The application was developed using Visual Studio and ASP.NET Core MVC.
-
-AI tools were used for assistance with planning, documentation, implementation guidance, and troubleshooting. The team reviewed, integrated, and tested all functionality.
+All mandatory requirements (`A1–A12`) have been implemented, verified end-to-end with Stripe Sandbox webhooks, and covered by 19 automated xUnit tests.
 
 ## Project Goal
 
