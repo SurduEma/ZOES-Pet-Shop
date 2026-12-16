@@ -110,8 +110,11 @@ All mandatory requirements have been implemented:
 
 ### Future / Optional Enhancements
 
-- **B1:** Advanced product filtering and sorting
-- **B7:** Wishlist for registered users
+None
+
+### AI usage
+
+Gemini - used for guidance and coding
 
 ## Setup & Run
 
