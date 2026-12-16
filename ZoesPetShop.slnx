@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="ZoesPetShop.Tests/ZoesPetShop.Tests.csproj" Id="23a53918-906f-49e1-af01-67a9783882d1" />
   <Project Path="ZoesPetShop/ZoesPetShop.csproj" />
 </Solution>
