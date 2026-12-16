@@ -2,9 +2,15 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-lg-center">
     @if (SignInManager.IsSignedIn(User))
     {
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item me-lg-2">
+                <a class="btn btn-dark btn-sm" asp-controller="Admin" asp-action="Index">Admin Panel</a>
+            </li>
+        }
         <li class="nav-item">
             <a class="nav-link text-dark" asp-controller="Orders" asp-action="Index">My Orders</a>
         </li>

@@ -1,0 +1,125 @@
+﻿@using ZoesPetShop.Models
+@model List<Order>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+    OrderStatus? selectedStatus = ViewBag.SelectedStatus as OrderStatus?;
+    string search = ViewBag.Search as string ?? "";
+
+    string GetBadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Paid => "bg-success",
+        OrderStatus.Shipped => "bg-primary",
+        OrderStatus.Delivered => "bg-success",
+        OrderStatus.Unpaid => "bg-warning text-dark",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h2 class="mb-0">Manage Orders</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-dark btn-sm">Dashboard</a>
+            <a asp-action="Products" class="btn btn-outline-dark btn-sm">Products</a>
+            <a asp-action="Categories" class="btn btn-outline-dark btn-sm">Categories</a>
+            <a asp-action="Orders" class="btn btn-dark btn-sm">Orders</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Search -->
+    <form asp-action="Orders" method="get" class="d-flex flex-wrap gap-2 mb-3">
+        @if (selectedStatus.HasValue)
+        {
+            <input type="hidden" name="status" value="@selectedStatus.Value" />
+        }
+        <input type="text"
+               name="search"
+               value="@search"
+               class="form-control form-control-sm"
+               style="width: 280px;"
+               placeholder="Search order # or customer name..." />
+        <button type="submit" class="btn btn-outline-dark btn-sm">Search</button>
+        <a asp-action="Orders" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </form>
+
+    <!-- Status Filter -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Orders"
+           asp-route-search="@search"
+           class="btn btn-sm @(selectedStatus == null ? "btn-dark" : "btn-outline-dark")">
+            All
+        </a>
+
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <a asp-action="Orders"
+               asp-route-status="@status"
+               asp-route-search="@search"
+               class="btn btn-sm @(selectedStatus == status ? "btn-dark" : "btn-outline-secondary")">
+                @status
+            </a>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">No orders match the selected filter.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Delivery</th>
+                        <th>Status</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-nowrap">@order.OrderNumber</td>
+                            <td>
+                                <div>@order.ShippingFullName</div>
+                                <small class="text-muted">@order.ShippingCity</small>
+                            </td>
+                            <td class="text-nowrap">@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>@order.Items.Sum(i => i.Quantity)</td>
+                            <td>@order.DeliveryMethod</td>
+                            <td>
+                                <span class="badge @GetBadgeClass(order.Status)">@order.Status</span>
+                            </td>
+                            <td class="text-end fw-semibold text-nowrap">@order.Total.ToString("0.00") RON</td>
+                            <td class="text-end">
+                                <a asp-action="OrderDetails"
+                                   asp-route-id="@order.Id"
+                                   class="btn btn-outline-dark btn-sm">
+                                    Manage
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,144 @@
+﻿@using ZoesPetShop.Models
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+
+    string GetBadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Paid => "bg-success",
+        OrderStatus.Shipped => "bg-primary",
+        OrderStatus.Delivered => "bg-success",
+        OrderStatus.Unpaid => "bg-warning text-dark",
+        OrderStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h2 class="mb-0">Admin Dashboard</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-dark btn-sm">Dashboard</a>
+            <a asp-action="Products" class="btn btn-outline-dark btn-sm">Products</a>
+            <a asp-action="Categories" class="btn btn-outline-dark btn-sm">Categories</a>
+            <a asp-action="Orders" class="btn btn-outline-dark btn-sm">Orders</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total Revenue (Paid+)</div>
+                    <div class="fs-4 fw-bold mt-1">@Model.TotalRevenue.ToString("0.00") RON</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Orders (Paid / To Ship)</div>
+                    <div class="fs-4 fw-bold mt-1">
+                        @Model.TotalOrders
+                        <span class="fs-6 fw-normal text-success">(@Model.PaidOrdersToShip to ship)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Products</div>
+                    <div class="fs-4 fw-bold mt-1">
+                        @Model.TotalProducts
+                        @if (Model.LowStockProducts > 0)
+                        {
+                            <span class="fs-6 fw-normal text-danger">(@Model.LowStockProducts low stock)</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Categories</div>
+                    <div class="fs-4 fw-bold mt-1">@Model.TotalCategories</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="CreateProduct" class="btn btn-dark">+ Add New Product</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Paid" class="btn btn-outline-dark">
+            View Paid Orders to Ship
+        </a>
+        <a asp-action="Categories" class="btn btn-outline-secondary">Manage Categories</a>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Orders</h5>
+            <a asp-action="Orders" class="btn btn-link btn-sm text-dark">View All</a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="p-3 text-muted">No orders yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-nowrap">@order.OrderNumber</td>
+                                    <td>@order.ShippingFullName</td>
+                                    <td class="text-nowrap">@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                    <td>
+                                        <span class="badge @GetBadgeClass(order.Status)">@order.Status</span>
+                                    </td>
+                                    <td class="text-end fw-semibold text-nowrap">@order.Total.ToString("0.00") RON</td>
+                                    <td class="text-end">
+                                        <a asp-action="OrderDetails"
+                                           asp-route-id="@order.Id"
+                                           class="btn btn-outline-dark btn-sm">
+                                            Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

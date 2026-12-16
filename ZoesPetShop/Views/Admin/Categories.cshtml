@@ -1,0 +1,112 @@
+﻿@using ZoesPetShop.Models
+@model List<Category>
+
+@{
+    ViewData["Title"] = "Manage Categories";
+    var productCounts = ViewBag.ProductCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h2 class="mb-0">Manage Categories</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-dark btn-sm">Dashboard</a>
+            <a asp-action="Products" class="btn btn-outline-dark btn-sm">Products</a>
+            <a asp-action="Categories" class="btn btn-dark btn-sm">Categories</a>
+            <a asp-action="Orders" class="btn btn-outline-dark btn-sm">Orders</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Add Category -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Add New Category</h5>
+            <form asp-action="CreateCategory" method="post" class="row g-2 align-items-center">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-8 col-md-6">
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           placeholder="Category name (e.g. Dental Care)"
+                           maxlength="100"
+                           required />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-dark">+ Add Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Categories List -->
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">No categories found.</div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th>Category Name</th>
+                        <th class="text-center" style="width: 140px;">Products</th>
+                        <th class="text-end" style="width: 120px;">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        int count = productCounts.GetValueOrDefault(category.Id, 0);
+                        <tr>
+                            <td class="text-muted">@category.Id</td>
+                            <td>
+                                <form asp-action="EditCategory" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@category.Id" />
+                                    <input type="text"
+                                           name="name"
+                                           value="@category.Name"
+                                           class="form-control form-control-sm"
+                                           style="max-width: 320px;"
+                                           required />
+                                    <button type="submit" class="btn btn-outline-dark btn-sm text-nowrap">
+                                        Save
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@count</span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="DeleteCategory"
+                                      asp-route-id="@category.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Delete category &quot;@category.Name&quot;?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm"
+                                            disabled="@(count > 0)"
+                                            title="@(count > 0 ? "Reassign or delete products in this category first" : "Delete category")">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
